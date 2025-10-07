@@ -1,0 +1,1167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AGRIVI AI Engage - Agricultural Intelligence</title>
+
+    <!-- PWA Meta Tags -->
+    <link rel="manifest" href="/manifest.json">
+    <meta name="theme-color" content="#2d5a27">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="AGRIVI">
+
+    <!-- Icons -->
+    <link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192x192.png">
+    <link rel="icon" type="image/png" sizes="512x512" href="/icons/icon-512x512.png">
+    <link rel="apple-touch-icon" href="/icons/icon-192x192.png">
+
+    <!-- Styles -->
+    <style>
+        /* PWA Styles - Mobile-first responsive design */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background-color: #f8fafc;
+            color: #1e293b;
+            line-height: 1.6;
+        }
+
+        .loading-screen {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #2d5a27 0%, #1e3a1a 100%);
+            color: white;
+        }
+
+        .loading-content {
+            text-align: center;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            margin-bottom: 24px;
+        }
+
+        .logo-icon {
+            font-size: 2.5rem;
+        }
+
+        .logo h1 {
+            font-size: 1.8rem;
+            font-weight: 700;
+        }
+
+        .loading-spinner {
+            width: 40px;
+            height: 40px;
+            border: 4px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top-color: white;
+            animation: spin 1s ease-in-out infinite;
+            margin: 0 auto 16px;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .main-app {
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        .app-header {
+            background: white;
+            border-bottom: 1px solid #e2e8f0;
+            padding: 16px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+        }
+
+        .header-content {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .logo-icon {
+            font-size: 1.5rem;
+        }
+
+        .logo h1 {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: #2d5a27;
+        }
+
+        .btn {
+            padding: 8px 16px;
+            border: none;
+            border-radius: 8px;
+            font-size: 0.875rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-primary {
+            background-color: #2d5a27;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background-color: #1e3a1a;
+        }
+
+        .btn-secondary {
+            background-color: #f1f5f9;
+            color: #475569;
+            border: 1px solid #e2e8f0;
+        }
+
+        .btn-secondary:hover {
+            background-color: #e2e8f0;
+        }
+
+        .app-nav {
+            display: flex;
+            background: white;
+            border-bottom: 1px solid #e2e8f0;
+            overflow-x: auto;
+        }
+
+        .nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+            padding: 12px 16px;
+            background: none;
+            border: none;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: all 0.2s;
+            min-width: 80px;
+        }
+
+        .nav-item:hover {
+            background-color: #f8fafc;
+        }
+
+        .nav-item.active {
+            color: #2d5a27;
+            border-bottom: 2px solid #2d5a27;
+        }
+
+        .nav-icon {
+            font-size: 1.2rem;
+        }
+
+        .nav-label {
+            font-size: 0.75rem;
+            font-weight: 500;
+        }
+
+        .app-main {
+            flex: 1;
+            padding: 16px;
+            max-width: 1200px;
+            margin: 0 auto;
+            width: 100%;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 16px;
+        }
+
+        .widget {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+            border: 1px solid #e2e8f0;
+        }
+
+        .widget h3 {
+            margin-bottom: 16px;
+            color: #1e293b;
+            font-size: 1.1rem;
+        }
+
+        .weather-widget .weather-content {
+            display: flex;
+            gap: 16px;
+            align-items: center;
+        }
+
+        .weather-main {
+            flex: 1;
+        }
+
+        .temperature {
+            font-size: 2rem;
+            font-weight: 700;
+            color: #2d5a27;
+        }
+
+        .condition {
+            color: #64748b;
+            margin-top: 4px;
+        }
+
+        .location {
+            color: #64748b;
+            font-size: 0.875rem;
+            margin-top: 8px;
+        }
+
+        .weather-details {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .detail-item {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.875rem;
+        }
+
+        .price-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .price-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px 0;
+            border-bottom: 1px solid #f1f5f9;
+        }
+
+        .price-item:last-child {
+            border-bottom: none;
+        }
+
+        .crop {
+            font-weight: 500;
+        }
+
+        .price {
+            font-weight: 600;
+            color: #2d5a27;
+        }
+
+        .price.up {
+            color: #059669;
+        }
+
+        .price.down {
+            color: #dc2626;
+        }
+
+        .actions-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+        }
+
+        .action-btn {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+            padding: 16px;
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .action-btn:hover {
+            background: #f1f5f9;
+            transform: translateY(-1px);
+        }
+
+        .action-icon {
+            font-size: 1.5rem;
+        }
+
+        .action-label {
+            font-size: 0.875rem;
+            font-weight: 500;
+        }
+
+        .activity-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .activity-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 8px 0;
+        }
+
+        .activity-icon {
+            font-size: 1.2rem;
+        }
+
+        .activity-content {
+            flex: 1;
+        }
+
+        .activity-title {
+            font-weight: 500;
+        }
+
+        .activity-time {
+            font-size: 0.75rem;
+            color: #64748b;
+        }
+
+        .whatsapp-cta {
+            background: linear-gradient(135deg, #25d366 0%, #128c7e 100%);
+            color: white;
+            padding: 16px;
+            margin-top: auto;
+        }
+
+        .cta-content {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .cta-icon {
+            font-size: 1.5rem;
+        }
+
+        .cta-text {
+            flex: 1;
+        }
+
+        .cta-title {
+            font-weight: 600;
+        }
+
+        .cta-description {
+            font-size: 0.875rem;
+            opacity: 0.9;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .dashboard-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .header-content {
+                padding: 0 8px;
+            }
+
+            .app-main {
+                padding: 12px;
+            }
+
+            .actions-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .nav-item {
+                padding: 8px 12px;
+                min-width: 60px;
+            }
+
+            .nav-label {
+                display: none;
+            }
+        }
+
+        /* Dark mode support */
+        @media (prefers-color-scheme: dark) {
+            body {
+                background-color: #0f172a;
+                color: #e2e8f0;
+            }
+
+            .widget {
+                background: #1e293b;
+                border-color: #334155;
+            }
+
+            .app-header {
+                background: #1e293b;
+                border-color: #334155;
+            }
+
+            .app-nav {
+                background: #1e293b;
+                border-color: #334155;
+            }
+        }
+
+        /* High contrast mode */
+        @media (prefers-contrast: high) {
+            .btn {
+                border-width: 2px;
+            }
+
+            .widget {
+                border-width: 2px;
+            }
+        }
+
+        /* Reduced motion */
+        @media (prefers-reduced-motion: reduce) {
+            * {
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div id="app">
+        <!-- Loading Screen -->
+        <div id="loading" class="loading-screen">
+            <div class="loading-content">
+                <div class="logo">
+                    <span class="logo-icon">🌾</span>
+                    <h1>AGRIVI AI Engage</h1>
+                </div>
+                <div class="loading-spinner"></div>
+                <p>Loading agricultural intelligence...</p>
+            </div>
+        </div>
+
+        <!-- Main App -->
+        <div id="main-app" class="main-app" style="display: none;">
+            <!-- Header -->
+            <header class="app-header">
+                <div class="header-content">
+                    <div class="logo">
+                        <span class="logo-icon">🌾</span>
+                        <h1>AGRIVI</h1>
+                    </div>
+                    <div class="header-actions">
+                        <button id="refresh-btn" class="btn btn-secondary">🔄 Refresh</button>
+                        <button id="settings-btn" class="btn btn-secondary">⚙️ Settings</button>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Navigation -->
+            <nav class="app-nav">
+                <button class="nav-item active" data-tab="dashboard">
+                    <span class="nav-icon">🏠</span>
+                    <span class="nav-label">Dashboard</span>
+                </button>
+                <button class="nav-item" data-tab="weather">
+                    <span class="nav-icon">🌤️</span>
+                    <span class="nav-label">Weather</span>
+                </button>
+                <button class="nav-item" data-tab="market">
+                    <span class="nav-icon">📊</span>
+                    <span class="nav-label">Market</span>
+                </button>
+                <button class="nav-item" data-tab="crops">
+                    <span class="nav-icon">🌱</span>
+                    <span class="nav-label">Crops</span>
+                </button>
+                <button class="nav-item" data-tab="calculator">
+                    <span class="nav-icon">🧮</span>
+                    <span class="nav-label">Calculator</span>
+                </button>
+            </nav>
+
+            <!-- Main Content -->
+            <main class="app-main">
+                <!-- Dashboard Tab -->
+                <div id="dashboard-tab" class="tab-content active">
+                    <div class="dashboard-grid">
+                        <!-- Weather Widget -->
+                        <div class="widget weather-widget">
+                            <h3>🌤️ Current Weather</h3>
+                            <div class="weather-content">
+                                <div class="weather-main">
+                                    <div class="temperature">24°C</div>
+                                    <div class="condition">Partly Cloudy</div>
+                                    <div class="location">Harare</div>
+                                </div>
+                                <div class="weather-details">
+                                    <div class="detail-item">
+                                        <span class="label">Humidity:</span>
+                                        <span class="value">65%</span>
+                                    </div>
+                                    <div class="detail-item">
+                                        <span class="label">Wind:</span>
+                                        <span class="value">12 km/h</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <button class="btn btn-primary">View Forecast</button>
+                        </div>
+
+                        <!-- Market Prices Widget -->
+                        <div class="widget market-widget">
+                            <h3>📊 Market Prices</h3>
+                            <div class="price-list">
+                                <div class="price-item">
+                                    <span class="crop">🌽 Maize</span>
+                                    <span class="price up">$380/ton</span>
+                                </div>
+                                <div class="price-item">
+                                    <span class="crop">🚬 Tobacco</span>
+                                    <span class="price stable">$2,500/ton</span>
+                                </div>
+                                <div class="price-item">
+                                    <span class="crop">🌿 Cotton</span>
+                                    <span class="price down">$450/ton</span>
+                                </div>
+                            </div>
+                            <button class="btn btn-primary">View All Prices</button>
+                        </div>
+
+                        <!-- Quick Actions Widget -->
+                        <div class="widget actions-widget">
+                            <h3>⚡ Quick Actions</h3>
+                            <div class="actions-grid">
+                                <button class="action-btn" data-action="weather">
+                                    <span class="action-icon">🌤️</span>
+                                    <span class="action-label">Weather Info</span>
+                                </button>
+                                <button class="action-btn" data-action="prices">
+                                    <span class="action-icon">💰</span>
+                                    <span class="action-label">Market Prices</span>
+                                </button>
+                                <button class="action-btn" data-action="advice">
+                                    <span class="action-icon">🌱</span>
+                                    <span class="action-label">Crop Advice</span>
+                                </button>
+                                <button class="action-btn" data-action="calculator">
+                                    <span class="action-icon">🧮</span>
+                                    <span class="action-label">Calculator</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Recent Activity Widget -->
+                        <div class="widget activity-widget">
+                            <h3>📱 Recent Activity</h3>
+                            <div class="activity-list">
+                                <div class="activity-item">
+                                    <span class="activity-icon">🌤️</span>
+                                    <div class="activity-content">
+                                        <div class="activity-title">Weather Check</div>
+                                        <div class="activity-time">2 hours ago</div>
+                                    </div>
+                                </div>
+                                <div class="activity-item">
+                                    <span class="activity-icon">📊</span>
+                                    <div class="activity-content">
+                                        <div class="activity-title">Market Prices</div>
+                                        <div class="activity-time">5 hours ago</div>
+                                    </div>
+                                </div>
+                                <div class="activity-item">
+                                    <span class="activity-icon">🌱</span>
+                                    <div class="activity-content">
+                                        <div class="activity-title">Crop Advice</div>
+                                        <div class="activity-time">1 day ago</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Weather Tab -->
+                <div id="weather-tab" class="tab-content">
+                    <div class="weather-page">
+                        <div class="current-weather">
+                            <h2>Current Weather - Harare</h2>
+                            <div class="weather-display">
+                                <div class="main-weather">
+                                    <span class="weather-icon">⛅</span>
+                                    <div class="weather-info">
+                                        <div class="temperature">24°C</div>
+                                        <div class="condition">Partly Cloudy</div>
+                                    </div>
+                                </div>
+                                <div class="weather-grid">
+                                    <div class="weather-stat">
+                                        <div class="stat-label">Feels Like</div>
+                                        <div class="stat-value">26°C</div>
+                                    </div>
+                                    <div class="weather-stat">
+                                        <div class="stat-label">Humidity</div>
+                                        <div class="stat-value">65%</div>
+                                    </div>
+                                    <div class="weather-stat">
+                                        <div class="stat-label">Wind</div>
+                                        <div class="stat-value">12 km/h SE</div>
+                                    </div>
+                                    <div class="weather-stat">
+                                        <div class="stat-label">Pressure</div>
+                                        <div class="stat-value">1015 hPa</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="forecast">
+                            <h3>7-Day Forecast</h3>
+                            <div class="forecast-list">
+                                <!-- Forecast items would be populated by JavaScript -->
+                            </div>
+                        </div>
+
+                        <div class="agricultural-impact">
+                            <h3>🌾 Agricultural Impact</h3>
+                            <div class="impact-cards">
+                                <div class="impact-card">
+                                    <div class="impact-icon">💧</div>
+                                    <div class="impact-content">
+                                        <div class="impact-title">Irrigation Needed</div>
+                                        <div class="impact-value">Medium</div>
+                                    </div>
+                                </div>
+                                <div class="impact-card">
+                                    <div class="impact-icon">🐛</div>
+                                    <div class="impact-content">
+                                        <div class="impact-title">Pest Risk</div>
+                                        <div class="impact-value">Low</div>
+                                    </div>
+                                </div>
+                                <div class="impact-card">
+                                    <div class="impact-icon">🌱</div>
+                                    <div class="impact-content">
+                                        <div class="impact-title">Planting Window</div>
+                                        <div class="impact-value">Good</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Market Tab -->
+                <div id="market-tab" class="tab-content">
+                    <div class="market-page">
+                        <div class="market-filters">
+                            <select id="crop-filter" class="form-select">
+                                <option value="">All Crops</option>
+                                <option value="maize">🌽 Maize</option>
+                                <option value="tobacco">🚬 Tobacco</option>
+                                <option value="cotton">🌿 Cotton</option>
+                                <option value="groundnuts">🥜 Groundnuts</option>
+                            </select>
+                            <select id="location-filter" class="form-select">
+                                <option value="">All Locations</option>
+                                <option value="harare">Harare</option>
+                                <option value="bulawayo">Bulawayo</option>
+                                <option value="mutare">Mutare</option>
+                            </select>
+                        </div>
+
+                        <div class="market-table">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Crop</th>
+                                        <th>Location</th>
+                                        <th>Price/Ton</th>
+                                        <th>Trend</th>
+                                        <th>Source</th>
+                                        <th>Last Updated</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <!-- Market data would be populated by JavaScript -->
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <div class="market-insights">
+                            <h3>📈 Market Insights</h3>
+                            <div class="insights-list">
+                                <div class="insight-item">
+                                    <span class="insight-icon">📈</span>
+                                    <div class="insight-content">
+                                        <div class="insight-title">Maize prices trending up</div>
+                                        <div class="insight-description">Consider holding for better prices</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Crops Tab -->
+                <div id="crops-tab" class="tab-content">
+                    <div class="crops-page">
+                        <div class="crop-cards">
+                            <div class="crop-card">
+                                <div class="crop-icon">🌽</div>
+                                <h3>Maize</h3>
+                                <p>Staple crop for Zimbabwe</p>
+                                <button class="btn btn-outline">Get Advice</button>
+                            </div>
+                            <div class="crop-card">
+                                <div class="crop-icon">🚬</div>
+                                <h3>Tobacco</h3>
+                                <p>Major export commodity</p>
+                                <button class="btn btn-outline">Get Advice</button>
+                            </div>
+                            <div class="crop-card">
+                                <div class="crop-icon">🌿</div>
+                                <h3>Cotton</h3>
+                                <p>Important cash crop</p>
+                                <button class="btn btn-outline">Get Advice</button>
+                            </div>
+                        </div>
+
+                        <div class="crop-advice">
+                            <h3>🌱 Crop Management Advice</h3>
+                            <div class="advice-sections">
+                                <div class="advice-section">
+                                    <h4>Planting Guide</h4>
+                                    <p>Plant maize from October to December for optimal yields...</p>
+                                </div>
+                                <div class="advice-section">
+                                    <h4>Fertilizer Program</h4>
+                                    <p>Apply Compound D at planting and top-dress with Ammonium Nitrate...</p>
+                                </div>
+                                <div class="advice-section">
+                                    <h4>Pest Management</h4>
+                                    <p>Monitor for Fall Armyworm and apply appropriate treatments...</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Calculator Tab -->
+                <div id="calculator-tab" class="tab-content">
+                    <div class="calculator-page">
+                        <div class="calculator-type-selector">
+                            <h3>🧮 Choose Calculator</h3>
+                            <div class="calculator-buttons">
+                                <button class="calc-btn" data-calc="fertilizer">
+                                    <span class="calc-icon">🌱</span>
+                                    <span class="calc-title">Fertilizer Calculator</span>
+                                    <span class="calc-description">Calculate fertilizer requirements</span>
+                                </button>
+                                <button class="calc-btn" data-calc="irrigation">
+                                    <span class="calc-icon">💧</span>
+                                    <span class="calc-title">Irrigation Calculator</span>
+                                    <span class="calc-description">Plan irrigation schedules</span>
+                                </button>
+                                <button class="calc-btn" data-calc="profit">
+                                    <span class="calc-icon">💰</span>
+                                    <span class="calc-title">Profit Calculator</span>
+                                    <span class="calc-description">Estimate potential profits</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <div id="calculator-content" class="calculator-content">
+                            <!-- Calculator content will be dynamically loaded -->
+                        </div>
+                    </div>
+                </div>
+            </main>
+
+            <!-- WhatsApp CTA -->
+            <div class="whatsapp-cta">
+                <div class="cta-content">
+                    <span class="cta-icon">💬</span>
+                    <div class="cta-text">
+                        <div class="cta-title">Need immediate help?</div>
+                        <div class="cta-description">Chat with our AI assistant on WhatsApp</div>
+                    </div>
+                    <button class="btn btn-primary">Open WhatsApp</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Offline Page -->
+        <div id="offline-page" class="offline-page" style="display: none;">
+            <div class="offline-content">
+                <span class="offline-icon">📱</span>
+                <h2>You're Offline</h2>
+                <p>Some features require an internet connection. Please check your connection and try again.</p>
+                <button class="btn btn-primary" onclick="window.location.reload()">Retry</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script>
+        // PWA JavaScript functionality
+        class AGRIVIPWA {
+            constructor() {
+                this.currentTab = 'dashboard';
+                this.isOnline = navigator.onLine;
+                this.offlineData = [];
+
+                this.init();
+            }
+
+            init() {
+                this.setupEventListeners();
+                this.setupNavigation();
+                this.loadDashboardData();
+                this.setupOfflineSupport();
+                this.setupPWAFeatures();
+            }
+
+            setupEventListeners() {
+                // Navigation
+                document.querySelectorAll('.nav-item').forEach(btn => {
+                    btn.addEventListener('click', (e) => {
+                        const tab = e.currentTarget.dataset.tab;
+                        this.switchTab(tab);
+                    });
+                });
+
+                // Refresh button
+                document.getElementById('refresh-btn')?.addEventListener('click', () => {
+                    this.refreshData();
+                });
+
+                // Action buttons
+                document.querySelectorAll('.action-btn').forEach(btn => {
+                    btn.addEventListener('click', (e) => {
+                        const action = e.currentTarget.dataset.action;
+                        this.handleAction(action);
+                    });
+                });
+
+                // Online/offline detection
+                window.addEventListener('online', () => {
+                    this.handleOnline();
+                });
+
+                window.addEventListener('offline', () => {
+                    this.handleOffline();
+                });
+            }
+
+            setupNavigation() {
+                // Handle tab switching
+                this.switchTab('dashboard');
+            }
+
+            switchTab(tabName) {
+                // Hide all tabs
+                document.querySelectorAll('.tab-content').forEach(tab => {
+                    tab.classList.remove('active');
+                });
+
+                // Remove active state from nav items
+                document.querySelectorAll('.nav-item').forEach(item => {
+                    item.classList.remove('active');
+                });
+
+                // Show selected tab
+                const targetTab = document.getElementById(`${tabName}-tab`);
+                if (targetTab) {
+                    targetTab.classList.add('active');
+                    this.currentTab = tabName;
+                }
+
+                // Add active state to nav item
+                const targetNav = document.querySelector(`[data-tab="${tabName}"]`);
+                if (targetNav) {
+                    targetNav.classList.add('active');
+                }
+            }
+
+            async loadDashboardData() {
+                try {
+                    // Load weather data
+                    await this.loadWeatherData();
+
+                    // Load market prices
+                    await this.loadMarketPrices();
+
+                    // Load recent activity
+                    await this.loadRecentActivity();
+
+                } catch (error) {
+                    console.error('Failed to load dashboard data:', error);
+                }
+            }
+
+            async loadWeatherData() {
+                try {
+                    const response = await fetch('/api/pwa/dashboard');
+                    const data = await response.json();
+
+                    if (data.weather) {
+                        const weatherWidget = document.querySelector('.weather-widget');
+                        if (weatherWidget) {
+                            weatherWidget.querySelector('.temperature').textContent = `${data.weather.temperature}°C`;
+                            weatherWidget.querySelector('.condition').textContent = data.weather.condition;
+                            weatherWidget.querySelector('.location').textContent = data.weather.location;
+                        }
+                    }
+                } catch (error) {
+                    console.error('Failed to load weather data:', error);
+                }
+            }
+
+            async loadMarketPrices() {
+                try {
+                    // Mock data for now - in production, fetch from API
+                    const prices = [
+                        { crop: '🌽 Maize', price: '$380/ton', trend: 'up' },
+                        { crop: '🚬 Tobacco', price: '$2,500/ton', trend: 'stable' },
+                        { crop: '🌿 Cotton', price: '$450/ton', trend: 'down' },
+                    ];
+
+                    const priceList = document.querySelector('.price-list');
+                    if (priceList) {
+                        priceList.innerHTML = prices.map(price => `
+                            <div class="price-item">
+                                <span class="crop">${price.crop}</span>
+                                <span class="price ${price.trend}">${price.price}</span>
+                            </div>
+                        `).join('');
+                    }
+                } catch (error) {
+                    console.error('Failed to load market prices:', error);
+                }
+            }
+
+            async loadRecentActivity() {
+                try {
+                    // Mock data for now
+                    const activities = [
+                        { icon: '🌤️', title: 'Weather Check', time: '2 hours ago' },
+                        { icon: '📊', title: 'Market Prices', time: '5 hours ago' },
+                        { icon: '🌱', title: 'Crop Advice', time: '1 day ago' },
+                    ];
+
+                    const activityList = document.querySelector('.activity-list');
+                    if (activityList) {
+                        activityList.innerHTML = activities.map(activity => `
+                            <div class="activity-item">
+                                <span class="activity-icon">${activity.icon}</span>
+                                <div class="activity-content">
+                                    <div class="activity-title">${activity.title}</div>
+                                    <div class="activity-time">${activity.time}</div>
+                                </div>
+                            </div>
+                        `).join('');
+                    }
+                } catch (error) {
+                    console.error('Failed to load recent activity:', error);
+                }
+            }
+
+            handleAction(action) {
+                switch (action) {
+                    case 'weather':
+                        this.switchTab('weather');
+                        break;
+                    case 'prices':
+                        this.switchTab('market');
+                        break;
+                    case 'advice':
+                        this.switchTab('crops');
+                        break;
+                    case 'calculator':
+                        this.switchTab('calculator');
+                        break;
+                }
+            }
+
+            refreshData() {
+                this.loadDashboardData();
+                this.showToast('Data refreshed successfully');
+            }
+
+            setupOfflineSupport() {
+                // Store data for offline use
+                if ('indexedDB' in window) {
+                    this.setupIndexedDB();
+                }
+
+                // Background sync for offline form submissions
+                if ('serviceWorker' in navigator && 'sync' in window.ServiceWorkerRegistration.prototype) {
+                    this.setupBackgroundSync();
+                }
+            }
+
+            setupPWAFeatures() {
+                // Install prompt
+                let deferredPrompt;
+                window.addEventListener('beforeinstallprompt', (e) => {
+                    e.preventDefault();
+                    deferredPrompt = e;
+
+                    // Show install button or banner
+                    this.showInstallPrompt();
+                });
+
+                // WhatsApp integration
+                this.setupWhatsAppIntegration();
+            }
+
+            setupWhatsAppIntegration() {
+                const whatsappBtn = document.querySelector('.whatsapp-cta .btn-primary');
+                if (whatsappBtn) {
+                    whatsappBtn.addEventListener('click', () => {
+                        // Open WhatsApp with predefined message
+                        const message = encodeURIComponent('Hello, I need help with agricultural information');
+                        const whatsappURL = `https://wa.me/263771234567?text=${message}`;
+                        window.open(whatsappURL, '_blank');
+                    });
+                }
+            }
+
+            showInstallPrompt() {
+                // Show PWA install banner or button
+                console.log('PWA can be installed');
+            }
+
+            handleOnline() {
+                this.isOnline = true;
+                this.hideOfflinePage();
+                this.syncOfflineData();
+                this.showToast('Back online');
+            }
+
+            handleOffline() {
+                this.isOnline = false;
+                this.showOfflinePage();
+                this.showToast('You\'re offline');
+            }
+
+            showOfflinePage() {
+                document.getElementById('main-app').style.display = 'none';
+                document.getElementById('offline-page').style.display = 'block';
+            }
+
+            hideOfflinePage() {
+                document.getElementById('main-app').style.display = 'block';
+                document.getElementById('offline-page').style.display = 'none';
+            }
+
+            showToast(message) {
+                // Simple toast notification
+                const toast = document.createElement('div');
+                toast.className = 'toast';
+                toast.textContent = message;
+                toast.style.cssText = `
+                    position: fixed;
+                    bottom: 20px;
+                    right: 20px;
+                    background: #2d5a27;
+                    color: white;
+                    padding: 12px 16px;
+                    border-radius: 8px;
+                    z-index: 1000;
+                    opacity: 0;
+                    transition: opacity 0.3s;
+                `;
+
+                document.body.appendChild(toast);
+
+                // Show toast
+                setTimeout(() => {
+                    toast.style.opacity = '1';
+                }, 100);
+
+                // Hide toast after 3 seconds
+                setTimeout(() => {
+                    toast.style.opacity = '0';
+                    setTimeout(() => {
+                        document.body.removeChild(toast);
+                    }, 300);
+                }, 3000);
+            }
+
+            async syncOfflineData() {
+                if (this.offlineData.length > 0) {
+                    for (const data of this.offlineData) {
+                        try {
+                            await this.submitOfflineData(data);
+                        } catch (error) {
+                            console.error('Failed to sync offline data:', error);
+                        }
+                    }
+                    this.offlineData = [];
+                }
+            }
+
+            async submitOfflineData(data) {
+                const response = await fetch('/api/pwa/offline/submit', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(data),
+                });
+
+                if (!response.ok) {
+                    throw new Error('Failed to submit offline data');
+                }
+            }
+        }
+
+        // Initialize PWA when DOM is loaded
+        document.addEventListener('DOMContentLoaded', () => {
+            // Hide loading screen
+            setTimeout(() => {
+                document.getElementById('loading').style.display = 'none';
+                document.getElementById('main-app').style.display = 'block';
+            }, 1500);
+
+            // Initialize PWA
+            new AGRIVIPWA();
+        });
+    </script>
+</body>
+</html>
